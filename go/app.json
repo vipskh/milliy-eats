@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "Milliy",
+    "slug": "milliy",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "scheme": "milliy",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#000000",
+    "ios": {
+      "bundleIdentifier": "uz.milliy.taxi",
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Milliy uses your location to find nearby drivers and suggest the fastest pickup spot. It’s only shared during trips.",
+        "NSPhotoLibraryUsageDescription": "Milliy uses your photo library so you can choose a profile photo.",
+        "NSCameraUsageDescription": "Milliy uses the camera to take a profile photo or scan a card."
+      }
+    },
+    "android": {
+      "package": "uz.milliy.taxi",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-notifications",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Milliy uses your location to find nearby drivers and suggest the fastest pickup spot. It’s only shared during trips."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Milliy uses your photo library so you can choose a profile photo.",
+          "cameraPermission": "Milliy uses the camera to take a profile photo."
+        }
+      ],
+      [
+        "react-native-yamap-plus",
+        {
+          "android_useYandexMapKitLite": false
+        }
+      ],
+      "./plugins/with-android-build",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

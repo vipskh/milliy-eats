@@ -1,0 +1,4 @@
+# Local development only (copy to .dev.vars). Never put real secrets here.
+DEV=1
+TOKEN_SECRET=local-dev-token-secret-change-me
+ADMIN_PASSWORD=dev-admin-password

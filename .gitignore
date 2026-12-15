@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+.dev.vars
+*.log
+.wrangler/
+.expo/
+android/
+ios/
+google-services.json
+*.jks
+*.keystore
+wrangler.production.jsonc
+wrangler.live.production.jsonc

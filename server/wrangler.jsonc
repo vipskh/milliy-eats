@@ -1,0 +1,47 @@
+// A taxi server in the way Taxi 1260 works: phone + SMS code, a car model chosen by the passenger, a dispatcher that offers the
+// trip to the nearest driver, and a taximeter (distance + waiting) that decides the fare. One Worker and one D1 database: free at
+// small size. database_id is filled in by `wrangler d1 create taxi-db`; local runs ignore it.
+{
+  "name": "taxi-server",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "taxi-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // the photos of the drivers' documents (never public; see src/application.js)
+  "r2_buckets": [{ "binding": "DOCS", "bucket_name": "milliy-docs" }],
+  // live updates and the searching bookings' timers (src/live.js): one Durable Object per person, one per searching booking
+  // the sockets live in their own Worker, taxi-live (src/live-do.js, wrangler.live*.jsonc): deploying this one never drops them.
+  // live-2 removes this Worker's own old copy of the class (it held them until 2026-12-06)
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "Hub", "script_name": "taxi-live" }] },
+  "migrations": [{ "tag": "live-1", "new_sqlite_classes": ["Live"] }, { "tag": "live-2", "deleted_classes": ["Live"] }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    // The route server (OSRM) for distance and time; without it a straight line x 1.3 is used.
+    "OSRM_URL": "",
+    // Sending the sign-in code by SMS. "eskiz" (Eskiz.uz; needs the secrets ESKIZ_EMAIL and ESKIZ_PASSWORD), or leave empty and set
+    // SMS_WEBHOOK_URL to a gateway that takes {"to": "998901234567", "text": "..."}. With neither, a production server refuses to
+    // send codes (only a development server, DEV=1, shows the code on the screen).
+    "SMS_PROVIDER": "",
+    "SMS_WEBHOOK_URL": "",
+    // The text of the SMS; {code} is replaced. Eskiz sends only texts of templates it has approved: register this one with them.
+    "SMS_TEXT": "Milliy Taxi: tasdiqlash kodi {code}",
+    // The sender name registered with Eskiz (4546 is their shared one).
+    "ESKIZ_FROM": "4546",
+    // The geocoder for address search. Empty: the public OpenStreetMap Nominatim (fine for trying, not for a busy service).
+    "GEOCODER_URL": "",
+    // "yandex" uses the Yandex Geocoder (the secret YANDEX_GEOCODER_KEY); its commercial licence is needed to show the results on any map
+    // other than Yandex's own. Empty: OpenStreetMap Nominatim.
+    "GEOCODER_PROVIDER": "",
+    // Click (SHOP API) for topping up wallets: the numbers from the Click merchant cabinet; the secret key is the secret CLICK_SECRET_KEY.
+    // Click must call https://<this server>/click/prepare and /click/complete. Without them only a development server can top up (a test page).
+    "CLICK_SERVICE_ID": "",
+    "CLICK_MERCHANT_ID": "",
+    // the shared secret with taxi-live (production: a secret on both Workers)
+    "INTERNAL_KEY": "dev-internal-key"
+  },
+  "observability": { "enabled": true }
+  // Secrets (wrangler secret put): TOKEN_SECRET, ADMIN_PASSWORD, CLICK_SECRET_KEY, ESKIZ_EMAIL, ESKIZ_PASSWORD (or SMS_WEBHOOK_TOKEN for a webhook).
+  // Local: .dev.vars. DEV=1 there makes /v1/auth/otp/start return the code (never in production).
+}
